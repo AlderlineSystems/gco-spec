@@ -12,7 +12,7 @@ from gco.derivation import AttestationAuthority, DelegationRequest, GCODerivatio
 from gco.models import AccessMode, GCO
 from gco.state_store import GovernedStateStore, NamespaceAccessDenied, StateKeyNotFound, TaintedStateRead
 from gco.trust import TrustBundle
-from gco.validator import DerivationError, GCODerivationException, GCOValidator, _access_allows, _access_rank, _scope_is_subset
+from gco.validator import DerivationError, GCODerivationException, GCOValidator, _access_allows, _access_rank, _scope_is_subset, _scope_tokens
 
 
 @dataclass(frozen=True)
@@ -83,7 +83,8 @@ class GovernanceRuntime:
         available (delegated with remaining depth and a non-empty scope) -- it
         does NOT check that any particular operation is within scope. Callers
         that need to authorize a specific operation must pass
-        ``requested_scope`` so it can be checked against the grant's scope.
+        ``requested_scope`` so it can be checked against the grant's scope. A
+        blank ``requested_scope`` names no operation and is denied.
         """
         try:
             subject = self._coerce_gco(gco)
@@ -95,11 +96,11 @@ class GovernanceRuntime:
                 return expiry
             for authority in subject.tool_authority:
                 if str(authority.tool_uri) == str(tool_uri) and authority.max_depth > 0:
-                    if not authority.scope.strip():
+                    if not _scope_tokens(authority.scope):
                         continue
                     if requested_scope is None:
                         return Decision(allowed=True)
-                    if _scope_is_subset(requested_scope, authority.scope):
+                    if _scope_tokens(requested_scope) and _scope_is_subset(requested_scope, authority.scope):
                         return Decision(allowed=True)
                     return self._deny(
                         DerivationError.TOOL_AUTHORITY_EXPANDED,

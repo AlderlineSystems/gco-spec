@@ -307,6 +307,32 @@ def test_authorize_tool_call_without_requested_scope_only_checks_availability():
     assert decision.allowed is True
 
 
+def _runtime_with_search_grant(scope: str):
+    key = _key()
+    tool = ToolAuthority(tool_uri="https://tools.example/search", scope=scope, max_depth=2)
+    parent = _sign(_with_identity(make_root_gco(tool_authority=[tool])), key)
+    return GovernanceRuntime(_bundle(key), now=lambda: NOW), parent
+
+
+@pytest.mark.parametrize("blank", ["", "   ", ",", " , "])
+def test_authorize_tool_call_denies_a_blank_requested_scope(blank):
+    runtime, parent = _runtime_with_search_grant("read")
+
+    decision = runtime.authorize_tool_call(parent, "https://tools.example/search", requested_scope=blank)
+
+    assert decision.allowed is False
+    assert decision.error_code is DerivationError.TOOL_AUTHORITY_EXPANDED
+
+
+def test_authorize_tool_call_treats_a_grant_without_scope_tokens_as_no_grant():
+    runtime, parent = _runtime_with_search_grant(" , ")
+
+    decision = runtime.authorize_tool_call(parent, "https://tools.example/search")
+
+    assert decision.allowed is False
+    assert decision.error_code is DerivationError.TOOL_AUTHORITY_EXPANDED
+
+
 def test_authorize_tool_call_unauthentic_denied_before_authority_check():
     trusted = _key()
     forged = _key()

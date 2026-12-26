@@ -4,12 +4,12 @@
 [![License](https://img.shields.io/badge/license-Apache%202.0-blue.svg)](LICENSE)
 [![Python](https://img.shields.io/badge/python-3.11%2B-blue.svg)](pyproject.toml)
 
-Install from git tag `v0.1.0` or the matching
-[GitHub Release](https://github.com/AlderlineSystems/gco-spec/releases/tag/v0.1.0).
-Citation is git tag `v0.1.0` until a PyPI package exists:
+Install from git tag `v0.1.1` or the matching
+[GitHub Release](https://github.com/AlderlineSystems/gco-spec/releases/tag/v0.1.1).
+Citation is git tag `v0.1.1` until a PyPI package exists:
 
 ```bash
-python -m pip install "gco-spec @ git+https://github.com/AlderlineSystems/gco-spec.git@v0.1.0"
+python -m pip install "gco-spec @ git+https://github.com/AlderlineSystems/gco-spec.git@v0.1.1"
 ```
 
 Governance scoped to a single model forward pass does not automatically cover
@@ -194,7 +194,7 @@ SPIFFE IDs and URNs, rather than only HTTP(S) URLs.
 
 ## Project status
 
-See [0.1.0 release notes](docs/releases/0.1.0.md).
+See [0.1.1](docs/releases/0.1.1.md) and [0.1.0](docs/releases/0.1.0.md) release notes.
 
 The position paper this package implements is
 [`recursion-blindspot-v5.md`](recursion-blindspot-v5.md).
